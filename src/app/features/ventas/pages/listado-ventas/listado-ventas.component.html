@@ -1,0 +1,149 @@
+<div class="container py-4">
+
+  <!-- Encabezado -->
+  <div class="d-flex align-items-center justify-content-between mb-4">
+    <div>
+      <div class="section-label mb-1"><i class="bi bi-table me-2"></i>Historial del Sistema</div>
+      <h2 class="gamer-title mb-0">Ventas Registradas</h2>
+      <p class="gamer-subtitle mb-0">Todas las transacciones completadas</p>
+    </div>
+    <a routerLink="/ventas/registro" class="btn-neon">
+      <i class="bi bi-plus-circle me-2"></i>Nueva Venta
+    </a>
+  </div>
+
+  <!-- Sin ventas -->
+  <div *ngIf="ventas.length === 0" class="gamer-card p-5 text-center">
+    <i class="bi bi-inbox fs-1" style="color: var(--text-muted)"></i>
+    <p class="gamer-empty mt-3">Sin transacciones registradas</p>
+    <a routerLink="/ventas/registro" class="btn-neon-cyan mt-3 d-inline-block">
+      Iniciar primera venta
+    </a>
+  </div>
+
+  <!-- Tabla -->
+  <div *ngIf="ventas.length > 0" class="gamer-card">
+    <div class="table-responsive">
+      <table class="table gamer-table mb-0">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Cliente</th>
+            <th>Fecha</th>
+            <th class="text-center">Items</th>
+            <th class="text-end">Total</th>
+            <th class="text-center">Detalle</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let venta of ventas">
+            <td>
+              <span style="font-family:'Orbitron',sans-serif; font-size:0.7rem; color:var(--neon-cyan)">
+                #{{ venta.id | number:'4.0-0' }}
+              </span>
+            </td>
+            <td>
+              <i class="bi bi-person-circle me-1" style="color:var(--text-muted)"></i>
+              {{ venta.nombreCliente }}
+            </td>
+            <td style="color:var(--text-muted); font-size:0.9rem">
+              {{ venta.fecha | date:'dd/MM/yyyy HH:mm' }}
+            </td>
+            <td class="text-center">
+              <span class="gamer-badge">{{ venta.detalles.length }}</span>
+            </td>
+            <td class="text-end">
+              <span class="gamer-total" style="font-size:0.95rem">
+                S/ {{ venta.total | number:'1.2-2' }}
+              </span>
+            </td>
+            <td class="text-center">
+              <button
+                class="btn-neon-cyan btn-neon-sm"
+                (click)="verDetalle(venta)">
+                <i class="bi bi-eye me-1"></i>Ver
+              </button>
+            </td>
+          </tr>
+        </tbody>
+        <tfoot>
+          <tr>
+            <td colspan="4" class="text-end"
+              style="font-family:'Orbitron',sans-serif; font-size:0.7rem; letter-spacing:2px; color:var(--text-muted)">
+              TOTAL ACUMULADO
+            </td>
+            <td class="text-end">
+              <span class="gamer-total">S/ {{ totalGeneral | number:'1.2-2' }}</span>
+            </td>
+            <td></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+
+  <!-- Modal detalle -->
+  <div *ngIf="ventaDetalle" class="modal d-block gamer-modal" tabindex="-1"
+    style="background: rgba(0,0,0,0.75)">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">
+            <i class="bi bi-receipt me-2"></i>DETALLE — VENTA #{{ ventaDetalle.id }}
+          </h5>
+          <button type="button" class="btn-close btn-close-white" (click)="cerrarDetalle()"></button>
+        </div>
+        <div class="modal-body p-4">
+          <div class="row mb-4">
+            <div class="col-md-6">
+              <p class="mb-1" style="color:var(--text-muted); font-size:0.8rem; letter-spacing:1px">CLIENTE</p>
+              <p class="mb-0 fw-semibold">{{ ventaDetalle.nombreCliente }}</p>
+            </div>
+            <div class="col-md-6">
+              <p class="mb-1" style="color:var(--text-muted); font-size:0.8rem; letter-spacing:1px">FECHA</p>
+              <p class="mb-0">{{ ventaDetalle.fecha | date:'dd/MM/yyyy HH:mm:ss' }}</p>
+            </div>
+          </div>
+
+          <table class="table gamer-table">
+            <thead>
+              <tr>
+                <th>Producto</th>
+                <th class="text-center">Cant.</th>
+                <th class="text-end">Precio Unit.</th>
+                <th class="text-end">Subtotal</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let d of ventaDetalle.detalles">
+                <td>{{ d.nombreProducto }}</td>
+                <td class="text-center">{{ d.cantidad }}</td>
+                <td class="text-end gamer-price">S/ {{ d.precioUnitario | number:'1.2-2' }}</td>
+                <td class="text-end" style="font-family:'Orbitron',sans-serif; font-size:0.8rem; color:var(--neon-green)">
+                  S/ {{ d.subtotal | number:'1.2-2' }}
+                </td>
+              </tr>
+            </tbody>
+            <tfoot>
+              <tr>
+                <td colspan="3" class="text-end"
+                  style="font-family:'Orbitron',sans-serif; font-size:0.7rem; letter-spacing:2px; color:var(--text-muted)">
+                  TOTAL
+                </td>
+                <td class="text-end">
+                  <span class="gamer-total">S/ {{ ventaDetalle.total | number:'1.2-2' }}</span>
+                </td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-neon-outline" (click)="cerrarDetalle()">
+            <i class="bi bi-x-circle me-2"></i>Cerrar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>

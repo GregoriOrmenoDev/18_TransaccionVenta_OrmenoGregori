@@ -1,0 +1,140 @@
+<div class="container py-4">
+
+  <!-- Encabezado -->
+  <div class="d-flex align-items-center mb-4">
+    <div>
+      <div class="section-label mb-1"><i class="bi bi-plus-circle me-2"></i>Módulo de Ventas</div>
+      <h2 class="gamer-title mb-0">Nueva Transacción</h2>
+      <p class="gamer-subtitle mb-0">Registra una nueva venta en el sistema</p>
+    </div>
+  </div>
+
+  <!-- Alerta de éxito -->
+  <div *ngIf="mensajeExito" class="gamer-alert-success mb-4 d-flex align-items-center">
+    <i class="bi bi-check-circle-fill me-2 fs-5"></i>
+    {{ mensajeExito }}
+  </div>
+
+  <div class="gamer-card p-4">
+
+    <!-- Sección cliente -->
+    <div class="mb-4">
+      <div class="section-label mb-3"><i class="bi bi-person-fill me-2"></i>Datos del Cliente</div>
+      <div class="row">
+        <div class="col-md-6">
+          <label class="form-label">Cliente <span style="color:var(--danger-neon)">*</span></label>
+          <select
+            class="form-select"
+            [class.is-invalid]="errorCliente"
+            [(ngModel)]="clienteIdSeleccionado">
+            <option [ngValue]="null" disabled>— Seleccione un cliente —</option>
+            <option *ngFor="let c of clientes" [ngValue]="c.id">
+              {{ c.nombre }} {{ c.apellido }} · {{ c.email }}
+            </option>
+          </select>
+          <div class="invalid-feedback">{{ errorCliente }}</div>
+        </div>
+      </div>
+    </div>
+
+    <hr class="gamer-divider">
+
+    <!-- Sección productos -->
+    <div class="mb-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <div class="section-label"><i class="bi bi-box-seam me-2"></i>Productos</div>
+        <button class="btn-neon btn-neon-sm" type="button" (click)="agregarFila()">
+          <i class="bi bi-plus-lg me-1"></i>Agregar
+        </button>
+      </div>
+
+      <div *ngIf="errorProductos" class="gamer-alert-danger mb-3">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ errorProductos }}
+      </div>
+
+      <div class="table-responsive">
+        <table class="table gamer-table mb-0">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Producto</th>
+              <th style="width:130px">Cantidad</th>
+              <th>Precio Unit.</th>
+              <th>Subtotal</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let fila of filas; let i = index">
+              <td style="color:var(--text-muted); font-family:'Orbitron',sans-serif; font-size:0.75rem">
+                {{ i + 1 | number:'2.0-0' }}
+              </td>
+              <td>
+                <select
+                  class="form-select form-select-sm"
+                  [class.is-invalid]="fila.error"
+                  [(ngModel)]="fila.productoId"
+                  (change)="onProductoChange(i)">
+                  <option [ngValue]="null" disabled>— Seleccionar —</option>
+                  <option *ngFor="let p of productos" [ngValue]="p.id">
+                    {{ p.nombre }} &nbsp;[Stock: {{ p.stock }}]
+                  </option>
+                </select>
+                <div class="invalid-feedback">{{ fila.error }}</div>
+              </td>
+              <td>
+                <input
+                  type="number"
+                  class="form-control form-control-sm"
+                  [class.is-invalid]="fila.error"
+                  [(ngModel)]="fila.cantidad"
+                  (input)="calcularSubtotal(i)"
+                  min="1">
+              </td>
+              <td class="gamer-price text-end">S/ {{ fila.precioUnitario | number:'1.2-2' }}</td>
+              <td class="text-end" style="font-family:'Orbitron',sans-serif; font-size:0.85rem; color:var(--neon-green)">
+                S/ {{ fila.subtotal | number:'1.2-2' }}
+              </td>
+              <td class="text-center">
+                <button
+                  class="btn-neon-danger"
+                  type="button"
+                  (click)="eliminarFila(i)"
+                  [disabled]="filas.length === 1">
+                  <i class="bi bi-trash3"></i>
+                </button>
+              </td>
+            </tr>
+
+            <!-- Total -->
+            <tr>
+              <td colspan="4" class="text-end fw-bold"
+                style="font-family:'Orbitron',sans-serif; font-size:0.75rem; letter-spacing:2px; color:var(--text-muted)">
+                TOTAL
+              </td>
+              <td class="text-end">
+                <span class="gamer-total">S/ {{ total | number:'1.2-2' }}</span>
+              </td>
+              <td></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Botones -->
+    <div class="d-flex gap-3 justify-content-end mt-3">
+      <button class="btn-neon-outline" type="button" (click)="limpiarFormulario()">
+        <i class="bi bi-arrow-counterclockwise me-2"></i>Limpiar
+      </button>
+      <button
+        class="btn-neon"
+        type="button"
+        (click)="registrarVenta()"
+        [disabled]="!formularioValido">
+        <i class="bi bi-check2-circle me-2"></i>Registrar Venta
+      </button>
+    </div>
+
+  </div>
+</div>
